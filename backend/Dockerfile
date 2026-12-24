@@ -1,11 +1,10 @@
-# backend/Dockerfile
-FROM node:18
+FROM node:18-slim
 
 WORKDIR /app
 
 COPY backend/package*.json ./
-RUN npm install
+RUN npm install --omit=dev --no-audit --no-fund
 
-COPY backend /app/
+COPY backend ./
 
 CMD ["node", "server.js"]
