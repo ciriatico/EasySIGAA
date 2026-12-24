@@ -7,6 +7,7 @@ const Notificacao = require("../models/notificacao");
 const checkAuth = require("../middleware/check-auth");
 
 const axios = require("axios");
+const { fastapiUrl } = require("../config");
 
 const router = express.Router();
 
@@ -212,7 +213,7 @@ async function updateTurma(updatedTurma) {
       }
     })
     .then((result) => {
-      Turma.findOne({ turmaId: updatedTurma.idTurma }).then((turma) => {
+      Turma.findOne({ idTurma: updatedTurma.idTurma }).then((turma) => {
         if (turma.vagasOcupadas != updatedTurma.vagasOcupadas) {
           turma.vagasOcupadas = updatedTurma.vagasOcupadas;
           turma.vagasTotal = updatedTurma.vagasTotal;
@@ -232,7 +233,7 @@ async function updateTurmasMonitoradas() {
       });
       idsMonitorados = [...idsMonitorados];
       axios
-        .post("http://fastapi:8000/vagas", { data: idsMonitorados })
+        .post(`${fastapiUrl}/vagas`, { data: idsMonitorados })
         .then((res) => {
           res.data.forEach((turma) => {
             updateTurma(turma);
@@ -243,7 +244,7 @@ async function updateTurmasMonitoradas() {
 
 async function updateTurmas() {
   axios
-    .get("http://fastapi:8000/oferta")
+    .get(`${fastapiUrl}/oferta`)
     .then((res) => {
       turmas = res.data;
       turmas.forEach((turma) => {

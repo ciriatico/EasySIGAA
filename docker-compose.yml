@@ -1,51 +1,47 @@
-version: '3'
 services:
   fastapi:
     build:
       context: .
       dockerfile: fastapi/Dockerfile
     ports:
-      - "8000:8000"
-    networks:
-      - app-network
+      - "127.0.0.1:8000:8000"
 
   express:
     build:
       context: .
       dockerfile: backend/Dockerfile
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
+    environment:
+      MONGO_URI: mongodb://mongodb:27017/easysigaa
+      FASTAPI_URL: http://fastapi:8000
+      JWT_SECRET: ${JWT_SECRET:-}
     depends_on:
-      - fastapi
-      - mongodb
-    networks:
-      - app-network
+      fastapi:
+        condition: service_started
+      mongodb:
+        condition: service_healthy
 
   frontend:
     build:
       context: .
       dockerfile: Dockerfile
     ports:
-      - "4200:80"
+      - "127.0.0.1:4200:80"
     depends_on:
       - express
-    networks:
-      - app-network
 
   mongodb:
     image: mongo:7.0.14
-    container_name: mongodb
-    ports:
-      - "27017:27017"
-    networks:
-      - app-network
     volumes:
       - mongodb-data:/data/db
-      - ./init-mongo.js:/docker-entrypoint-initdb.d/init-mongo.js
-
-networks:
-  app-network:
-    driver: bridge
+      - ./init-mongo.js:/docker-entrypoint-initdb.d/init-mongo.js:ro
+    healthcheck:
+      # Via hostname: só responde depois que o init-mongo.js termina
+      test: ["CMD", "mongosh", "--quiet", "--host", "mongodb", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 10s
+      retries: 30
 
 volumes:
   mongodb-data:

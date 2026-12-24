@@ -3,6 +3,7 @@ const express = require("express");
 const bodyParser = require("body-parser");
 const mongoose = require("mongoose");
 const cors = require("cors"); // Import cors package
+const { mongoUri } = require("./config");
 
 const turmasRoutes = require("./routes/turmas");
 const authRoutes = require("./routes/auth");
@@ -16,7 +17,7 @@ mongoose.set("strictQuery", true);
 
 // Update the connection URI to connect to the MongoDB service in Docker Compose
 mongoose
-  .connect("mongodb://mongodb:27017/easysigaa", {
+  .connect(mongoUri, {
     useNewUrlParser: true,
     useUnifiedTopology: true,
   })
